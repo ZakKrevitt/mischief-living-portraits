@@ -2,6 +2,10 @@
 
 One piece of character art becomes five idle loops, one per mood: calm, happy, angry, scared and thinking. Two takes of each, a review page to star the best take per mood, and an export of the starred loops as MP4, WebM and PNG frames with a JSON manifest, ready to drop into a game or a character select screen. Built on [tbc/mischief-1](https://openrouter.ai/tbc/mischief-1) through OpenRouter.
 
+![A cel-anime fox spirit in a purple hood holds a glowing lantern under a full moon; the lantern flickers and the fox breathes and blinks in a 3 second loop](media/lantern-fox-v2/calm.gif)
+
+The calm loop above came from one generated 3:4 still ([art](media/lantern-fox-v2/art.jpg), [16:9 canvas](media/lantern-fox-v2/canvas.jpg)) and one 3 s 480p clip: $0.015 for the clip and 20 s of wall time, measured on the run in `media/runs.jsonl`.
+
 ## Copy for AI
 
 ```text
