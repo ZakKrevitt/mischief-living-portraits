@@ -53,7 +53,7 @@ Every take has one explicit state, saved in `portraits.json` after every change 
 
 - A submit rejected with a 4xx is free: the take stays `planned` with the error.
 - A submit that got a 5xx or network error may have started a job with no id we know, so the take is `failed` with the price-table estimate as its cost and a pointer to https://openrouter.ai/activity. The total counts it, so the bill never undercounts.
-- After submit, only a terminal job state (failed, cancelled, expired, or a 410 on download) fails a take. A job that failed before completing costs nothing; one that completed and then could not be downloaded was billed, so it keeps its reported cost (or the estimate, marked estimated). Any other error (timeout, 429, 5xx) leaves it `submitted` for the next run to poll.
+- After submit, only a terminal job state (failed, cancelled, expired, or a 410 or a download error after the job's `expires_at`) fails a take. A job that failed before completing costs nothing; one that completed and then could not be downloaded was billed, so it keeps its reported cost (or the estimate, marked estimated). Any other error (timeout, 429, 5xx) leaves it `submitted` for the next run to poll.
 - `runCells` runs three at a time (`mapWithConcurrency`) and feeds every outcome to the client's `createBatchGuard()`. It stops at the first 401, 402, 403 or missing key, after 3 submits in a row that failed with a 5xx, network error or 429, or after 5 submits that may have been billed. Takes already in flight finish; the rest stay `planned`.
 - The CLI prints each take's cost (reported, or the estimate marked "estimated") and wall time, then the character's total. Real runs append a line to `media/runs.jsonl`.
 
