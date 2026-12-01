@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Living portraits</title>
+  <link rel="preload" href="/fonts/bricolage-600.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="who">
+      <h1 id="title">Living portraits</h1>
+      <label class="pick" id="pick-wrap" hidden>
+        <span class="visually-hidden">Character</span>
+        <select id="pick"></select>
+      </label>
+    </div>
+    <p class="bill" id="bill" aria-live="polite"></p>
+    <form class="export" id="export" hidden>
+      <label class="check"><input type="checkbox" id="frames"> PNG frames too</label>
+      <button type="submit" class="primary" id="export-btn">Export starred loops</button>
+    </form>
+  </header>
+
+  <p class="notice" id="notice" role="status" hidden></p>
+
+  <main id="main">
+    <section class="stage" id="stage" aria-label="Selected take" hidden>
+      <div class="stage-frame">
+        <video id="stage-video" muted loop playsinline></video>
+      </div>
+      <div class="stage-text">
+        <h2 id="stage-title"></h2>
+        <p class="meta" id="stage-meta"></p>
+        <p class="prompt" id="stage-prompt"></p>
+      </div>
+    </section>
+
+    <section class="moods" id="moods" aria-label="Takes by mood"></section>
+
+    <section class="empty" id="empty" hidden>
+      <h2>No characters yet</h2>
+      <p>Make one from your art, then come back here to pick a take for each mood:</p>
+      <pre><code>npm run portraits -- path/to/art.png</code></pre>
+      <p>No key yet? Add <code>--offline</code> for free placeholder loops.</p>
+    </section>
+  </main>
+
+  <section class="exported" id="exported" aria-label="Exported files" hidden>
+    <h2>Exported</h2>
+    <ul id="exported-list"></ul>
+  </section>
+
+  <template id="star-icon">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z" stroke-width="1.6" stroke-linejoin="round"/></svg>
+  </template>
+  <script src="/app.js" type="module"></script>
+</body>
+</html>
