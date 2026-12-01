@@ -1,0 +1,20 @@
+{
+  "character": "lantern-fox",
+  "offline": false,
+  "duration": 3,
+  "resolution": "480p",
+  "loop": "pingpong",
+  "moods": [
+    {
+      "character": "lantern-fox",
+      "mood": "calm",
+      "take": "calm-1",
+      "loop": "pingpong",
+      "prompt": "Locked-off camera, no camera movement. The character stays in place, centred. Slow, relaxed breathing that lifts the shoulders, one slow blink, hair and cloth drift gently in a light breeze. the lantern flame flickers, the ears twitch.",
+      "cost_usd": 0.015,
+      "cost_estimated": false,
+      "job_id": "gen-vid-1796107409-L8ZacaXQmVIck5LtkjWu",
+      "offline": false
+    }
+  ]
+}
