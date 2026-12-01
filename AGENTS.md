@@ -12,7 +12,7 @@ src/app/jobs.ts        processCell / runCells: the explicit job states, resume, 
 src/app/moods.ts       the five moods and how a prompt is built (mood + optional note)
 src/app/portraits.ts   Character and Take types, portraits.json on disk, loops, stars, export
 src/app/media.ts       ffmpeg helpers and the offline engine
-src/app/still.ts       character art from a prompt (google/gemini-3-pro-image-preview by default)
+src/app/still.ts       character art from a prompt (google/gemini-3-pro-image-preview by default, full-bleed line added)
 src/app/server.ts      review API; it never calls OpenRouter
 scripts/portraits.ts   the run: plan, price, generate, loop, print the bill
 scripts/export.ts      export from the terminal
@@ -59,6 +59,7 @@ Every take has one explicit state, saved in `portraits.json` after every change 
 
 ## Canvas and loops
 
+- `trimBars` first cuts off black letterbox or pillarbox bars painted inside the art: a row or column counts only when 98% of its pixels are near black, and bands under 1% of the side are ignored, so a dark sky survives. The original stays as `art.<ext>`; the trimmed copy is `art-trimmed.png`, and `portraits.json` records the bars in `trimmed_bars`. `--keep-bars` skips it.
 - `padTo169` scales the art to fit 1280x720 and centres it. Default fill is a blurred, slightly darkened copy of the art, which reads as depth and keeps the model from inventing a new background. `--fill "#rrggbb"` pads with a flat colour instead. Nothing is cropped.
 - `makeLoop(..., "pingpong")` concatenates the clip with its reverse, dropping the first and last reversed frames so neither turn shows a held frame: a 49-frame clip gives a 96-frame loop.
 - `makeLoop(..., "crossfade")` fades the last 0.5 s into the first 0.5 s and ends on the frame where the body starts again. Motion keeps one direction, but the loop is 0.5 s shorter and fast motion can ghost.
@@ -86,4 +87,5 @@ Every take has one explicit state, saved in `portraits.json` after every change 
 ## What broke or surprised
 
 - From the mischief-atlas runs: at 3 s, small facial motion (a blink, a yawn, a shrug) often barely moved. The mood prompts here each ask for one clear action on top of the idle motion. If a mood still looks static, try `--duration 5` or make the action bigger in `moods.ts`.
+- The first sample still (gemini-3-pro-image-preview, asked for 3:4) came back as a JPEG with black letterbox bars painted inside the frame, top and bottom, which then showed on the canvas. Fixes: `makeStill` adds a full-bleed line to every prompt, `trimBars` cuts painted bars off before padding, and nothing assumes the still is a PNG.
 - `fetch` cannot set the Host header, so the DNS-rebinding test uses `node:http` directly.

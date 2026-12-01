@@ -9,7 +9,8 @@
  * Options: --name (folder name, default from the file), --note "ears twitch, lantern sways"
  * (added to every prompt), --fill blur|#rrggbb (how the 16:9 canvas is filled), --takes 2,
  * --moods calm,happy, --duration 3|5, --resolution 480p|720p, --loop pingpong|crossfade,
- * --retry-failed (resubmit failed takes: each is a new paid clip).
+ * --retry-failed (resubmit failed takes: each is a new paid clip), --keep-bars (do not trim black
+ * bars painted at the art's edges).
  *
  * Rerun the same command to resume: finished takes are skipped and submitted jobs are polled,
  * never paid for twice. Then star and export with npm run review.
@@ -40,6 +41,7 @@ const { values, positionals } = parseArgs({
     "dry-run": { type: "boolean", default: false },
     offline: { type: "boolean", default: false },
     "retry-failed": { type: "boolean", default: false },
+    "keep-bars": { type: "boolean", default: false },
   },
 });
 
@@ -87,8 +89,9 @@ if (!values.offline && !process.env.OPENROUTER_API_KEY) {
   fail("OPENROUTER_API_KEY is not set. Copy .env.example to .env and add your key, or try --offline for a free preview.");
 }
 
-const c = await openCharacter(dir, art, { name, fill, note: values.note, moods, takes, duration, resolution, loop, offline: values.offline }).catch((err: Error) => fail(err.message));
+const c = await openCharacter(dir, art, { name, fill, note: values.note, moods, takes, duration, resolution, loop, offline: values.offline, keepBars: values["keep-bars"] }).catch((err: Error) => fail(err.message));
 if (c.duration !== duration || c.resolution !== resolution) console.log(`Resuming ${dir}: it was started at ${c.duration} s ${c.resolution}, so it stays that way.`);
+if (c.trimmed_bars) console.log(`Trimmed black bars painted inside the art (${Object.entries(c.trimmed_bars).filter(([, v]) => v).map(([k, v]) => `${k} ${v}px`).join(", ")}) before padding. Use --keep-bars to keep them.`);
 const p = plan(c, values["retry-failed"]);
 const price = c.offline ? "free (offline)" : `about $${p.plannedUsd.toFixed(3)}`;
 console.log(p.cells.length ? `${dir}: ${p.cells.length} takes to make (${p.toSubmit} new submits), ${price}. Three at a time.` : `Nothing to generate in ${dir}.`);

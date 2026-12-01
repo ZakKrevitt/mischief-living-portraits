@@ -10,7 +10,7 @@ import type { AddressInfo } from "node:net";
 import { request } from "node:http";
 import { MOODS, promptFor } from "../src/app/moods.ts";
 import { buildLoops, exportStarred, loadCharacter, openCharacter, planTakes, runCharacter, star } from "../src/app/portraits.ts";
-import { hasFfmpeg, makeLoop, offlineEngine, padTo169, probeDuration, probeFrames, probeSize } from "../src/app/media.ts";
+import { findBars, hasFfmpeg, makeLoop, offlineEngine, padTo169, probeDuration, probeFrames, probeSize } from "../src/app/media.ts";
 import { createApp } from "../src/app/server.ts";
 
 const skip = !hasFfmpeg() && "ffmpeg is not installed";
@@ -25,7 +25,7 @@ async function portraitArt(): Promise<string> {
 test("planTakes makes takes per mood with stable ids and the note in every prompt", () => {
   const takes = planTakes(MOODS.slice(0, 2), 2, "ears twitch");
   assert.deepEqual(takes.map((t) => t.id), ["calm-1", "calm-2", "happy-1", "happy-2"]);
-  assert.ok(takes.every((t) => t.prompt.endsWith("ears twitch.")));
+  assert.ok(takes.every((t) => t.prompt.endsWith(" Ears twitch.")), "the note is capitalised and closed with a full stop");
   assert.throws(() => planTakes(MOODS, 0), /takes/);
 });
 
@@ -40,6 +40,20 @@ test("portrait art is placed whole on a 1280x720 canvas", { skip }, async () => 
     padTo169(art, out, fill);
     assert.deepEqual(probeSize(out), { width: 1280, height: 720 });
   }
+});
+
+test("black bars painted inside the art are found and trimmed; a dark sky is not a bar", { skip }, async () => {
+  const dir = await mkdtemp(join(tmpdir(), "bars-"));
+  const barred = join(dir, "barred.png");
+  // 300x400 art with 40 px black bars top and bottom, like the first sample still.
+  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=300x320", "-vf", "pad=300:400:0:40:black", "-frames:v", "1", barred]);
+  assert.deepEqual(findBars(barred), { top: 40, bottom: 40, left: 0, right: 0 });
+  const night = join(dir, "night.png");
+  execFileSync("ffmpeg", ["-loglevel", "error", "-y", "-f", "lavfi", "-i", "color=c=0x0c1430:s=300x400", "-frames:v", "1", night]);
+  assert.equal(findBars(night), null);
+  const c = await openCharacter(join(dir, "c"), barred, { name: "c", moods: MOODS.slice(0, 1), takes: 1, duration: 3, resolution: "480p", offline: true });
+  assert.deepEqual(c.trimmed_bars, { top: 40, bottom: 40, left: 0, right: 0 });
+  assert.equal(findBars(join(dir, "c", "art-trimmed.png")), null);
 });
 
 test("ping-pong loops drop the repeated turn frames; crossfade loops are 0.5 s shorter", { skip }, async () => {

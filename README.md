@@ -45,7 +45,7 @@ npm run review                                        # open http://localhost:30
 
 No key yet? Add `--offline` to `npm run portraits`: every step runs with free placeholder clips (a slow zoom on your art), marked offline everywhere, so you can try the review page and the exports. Nothing is sent to OpenRouter.
 
-No art yet? `npm run still -- --name my-hero --prompt-file prompts/lantern-fox.txt` makes a 3:4 character portrait with an image model (one paid call, roughly $0.15). Use only art you own or have rights to.
+No art yet? `npm run still -- --name my-hero --prompt-file prompts/lantern-fox.txt` makes a 3:4 character portrait (saved as whatever format the model returns, usually `samples/my-hero.jpg` or `.png`) with an image model (one paid call, roughly $0.15). Use only art you own or have rights to.
 
 More options:
 
@@ -64,7 +64,7 @@ Rerun the same `npm run portraits` command after an interruption: finished takes
 
 ```text
 media/portraits/<name>/
-  art.png              your art, untouched
+  art.<ext>            your art, untouched (PNG, JPEG or WebP, whatever you passed)
   canvas.png           the art on a 1280x720 canvas: what mischief sees
   portraits.json       every take: prompt, state, job id, cost, wall time; and your stars
   clips/<mood>-<n>.mp4 raw clips
@@ -87,7 +87,7 @@ Every take shows the cost OpenRouter reported and its wall time; the run prints 
 
 ## How it works
 
-1. The art is scaled to fit a 1280x720 canvas and centred, with the sides filled by a blurred, dimmed copy of the art (or a flat colour). Nothing is cropped, so the face stays in the middle.
+1. Black letterbox bars that an image model painted inside the art are trimmed first (`--keep-bars` skips this). Then the art is scaled to fit a 1280x720 canvas and centred, with the sides filled by a blurred, dimmed copy of the art (or a flat colour). Nothing else is cropped, so the face stays in the middle.
 2. Each mood prompt keeps the camera locked and asks for one clear action on top of idle motion (`src/app/moods.ts`).
 3. Takes run three at a time. Each job id is saved the moment it is submitted, and the run stops early on a bad key, no credits or an outage (`src/app/jobs.ts`).
 4. Each clip becomes a loop with ffmpeg: ping-pong (forward then backward, the repeated turn frames dropped) or a 0.5 s crossfade (`src/app/media.ts`).

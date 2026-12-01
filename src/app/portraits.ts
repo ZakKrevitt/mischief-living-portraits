@@ -2,7 +2,7 @@
  * One character: art -> 16:9 canvas -> N takes per mood -> loops -> stars -> export.
  *
  * Everything lives in one folder, media/portraits/<name>/:
- *   art.png            the original art, untouched
+ *   art.<ext>          the original art, untouched (art-trimmed.png too, if bars were cut off)
  *   canvas.png         the art on a 1280x720 canvas (what mischief sees)
  *   portraits.json     the manifest: settings, every take's state and cost, the stars
  *   clips/<take>.mp4   raw mischief clips
@@ -20,7 +20,7 @@ import { extname, join } from "node:path";
 import { MISCHIEF_MODEL, type ClientOptions, type Duration, type Resolution } from "../mischief.ts";
 import { assertCellIds, pendingCells, runCells, totals, type Engine, type JobCell } from "./jobs.ts";
 import { MOODS, findMood, promptFor, type Mood } from "./moods.ts";
-import { makeLoop, padTo169, poster, toPngFrames, toWebm, type LoopMode, type PadFill } from "./media.ts";
+import { makeLoop, padTo169, poster, toPngFrames, toWebm, trimBars, type Bars, type LoopMode, type PadFill } from "./media.ts";
 
 export const MANIFEST = "portraits.json";
 export const DEFAULT_TAKES = 2;
@@ -40,6 +40,8 @@ export interface Character {
   art: string;
   canvas: string;
   fill: PadFill;
+  /** Black bars found painted inside the art and cut off before padding, or null. */
+  trimmed_bars?: Bars | null;
   note: string;
   duration: Duration;
   resolution: Resolution;
@@ -65,6 +67,8 @@ export interface CharacterOptions {
   seed?: number;
   loop?: LoopMode;
   offline?: boolean;
+  /** Keep black bars at the art's edges instead of trimming them (for art that is meant to have them). */
+  keepBars?: boolean;
 }
 
 export function takeId(mood: string, take: number): string {
@@ -105,13 +109,18 @@ export async function openCharacter(dir: string, art: string, opts: CharacterOpt
   const artFile = `art${extname(art).toLowerCase()}`;
   await copyFile(art, join(dir, artFile));
   const fill = opts.fill ?? "blur";
-  padTo169(join(dir, artFile), join(dir, "canvas.png"), fill);
+  // Image models sometimes paint black letterbox bars inside the frame. Pad from a trimmed
+  // copy so the bars do not end up on the canvas; the original art stays untouched.
+  const trimmed = join(dir, "art-trimmed.png");
+  const bars = opts.keepBars ? null : trimBars(join(dir, artFile), trimmed);
+  padTo169(bars ? trimmed : join(dir, artFile), join(dir, "canvas.png"), fill);
   const character: Character = {
     model: MISCHIEF_MODEL,
     name: opts.name,
     art: artFile,
     canvas: "canvas.png",
     fill,
+    trimmed_bars: bars,
     note: opts.note ?? "",
     duration: opts.duration,
     resolution: opts.resolution,

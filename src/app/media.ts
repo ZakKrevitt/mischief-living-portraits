@@ -54,6 +54,59 @@ export function probeFrames(file: string): number {
   return n;
 }
 
+/** Edges of solid black bars painted into an image, in pixels, or null when there are none. */
+export interface Bars {
+  top: number;
+  bottom: number;
+  left: number;
+  right: number;
+}
+
+/**
+ * Finds letterbox or pillarbox bars that an image model painted inside the frame. A row or
+ * column counts as a bar only when nearly every pixel in it is near black, so a dark night
+ * sky is not mistaken for one. Bands thinner than 1% of the side are ignored.
+ */
+export function findBars(file: string): Bars | null {
+  const { width, height } = probeSize(file);
+  const gray = execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-i", file, "-frames:v", "1", "-vf", "format=gray", "-f", "rawvideo", "-"], { maxBuffer: width * height + 1024 });
+  const dark = (i: number) => gray[i]! < 18;
+  const rowIsBar = (y: number) => {
+    let n = 0;
+    for (let x = 0; x < width; x++) if (dark(y * width + x)) n++;
+    return n >= width * 0.98;
+  };
+  const colIsBar = (x: number, y0: number, y1: number) => {
+    let n = 0;
+    for (let y = y0; y < y1; y++) if (dark(y * width + x)) n++;
+    return n >= (y1 - y0) * 0.98;
+  };
+  let top = 0;
+  while (top < height / 3 && rowIsBar(top)) top++;
+  let bottom = 0;
+  while (bottom < height / 3 && rowIsBar(height - 1 - bottom)) bottom++;
+  let left = 0;
+  while (left < width / 3 && colIsBar(left, top, height - bottom)) left++;
+  let right = 0;
+  while (right < width / 3 && colIsBar(width - 1 - right, top, height - bottom)) right++;
+  const bars = {
+    top: top >= height * 0.01 ? top : 0,
+    bottom: bottom >= height * 0.01 ? bottom : 0,
+    left: left >= width * 0.01 ? left : 0,
+    right: right >= width * 0.01 ? right : 0,
+  };
+  return bars.top || bars.bottom || bars.left || bars.right ? bars : null;
+}
+
+/** Crops painted-in bars off an image. Returns the bars it removed, or null (and writes nothing) when there were none. */
+export function trimBars(input: string, output: string): Bars | null {
+  const bars = findBars(input);
+  if (!bars) return null;
+  const { width, height } = probeSize(input);
+  ffmpeg(["-i", input, "-vf", `crop=${width - bars.left - bars.right}:${height - bars.top - bars.bottom}:${bars.left}:${bars.top}`, "-frames:v", "1", output]);
+  return bars;
+}
+
 export type PadFill = "blur" | `#${string}`;
 
 /**

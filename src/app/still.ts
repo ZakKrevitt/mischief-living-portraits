@@ -11,6 +11,9 @@
 import { OPENROUTER_BASE_URL, toImageUrl } from "../mischief.ts";
 
 export const DEFAULT_IMAGE_MODEL = "google/gemini-3-pro-image-preview";
+/** Added to every prompt: image models sometimes paint letterbox bars inside the frame. */
+export const FULL_BLEED = "Full-bleed: the picture fills the whole frame edge to edge, with no borders, no frame and no black bars.";
+
 export const ASPECT_RATIOS = ["3:4", "2:3", "1:1", "4:5", "16:9"] as const;
 export type AspectRatio = (typeof ASPECT_RATIOS)[number];
 
@@ -39,10 +42,10 @@ export async function makeStill(
         role: "user",
         content: opts.reference
           ? [
-              { type: "text", text: `${prompt}\n\nMatch the drawing style of the attached reference image. Do not copy its scene or characters.` },
+              { type: "text", text: `${prompt}\n\n${FULL_BLEED}\n\nMatch the drawing style of the attached reference image. Do not copy its scene or characters.` },
               { type: "image_url", image_url: { url: await toImageUrl(opts.reference) } },
             ]
-          : prompt,
+          : `${prompt}\n\n${FULL_BLEED}`,
       }],
       modalities: ["image", "text"],
       image_config: { aspect_ratio },

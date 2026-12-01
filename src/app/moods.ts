@@ -31,6 +31,7 @@ export function findMood(id: string): Mood | undefined {
 
 /** The full prompt: the mood, then the optional character note ("long ears twitch, lantern sways"). */
 export function promptFor(mood: Mood, note?: string): string {
-  const n = note?.trim().replace(/\s+/g, " ");
+  let n = note?.trim().replace(/\s+/g, " ");
+  if (n) n = n[0]!.toUpperCase() + n.slice(1);
   return n ? `${mood.prompt} ${n.endsWith(".") ? n : `${n}.`}` : mood.prompt;
 }
