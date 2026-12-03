@@ -104,7 +104,7 @@ const stopped = await runCharacter(dir, c, {
   onTake: (t) => {
     n += 1;
     const what = t.status === "done"
-      ? `$${(t.cost_usd ?? 0).toFixed(3)}${t.cost_estimated ? " (estimated, not reported)" : ""}, ${t.wall_time_s} s`
+      ? c.offline ? `offline, ${t.wall_time_s} s` : `$${(t.cost_usd ?? 0).toFixed(3)}${t.cost_estimated ? " (estimated, not reported)" : ""}, ${t.wall_time_s} s`
       : t.status === "planned" ? `not sent: ${t.error}` : t.status === "submitted" ? `still at OpenRouter, rerun to collect it: ${t.error}` : `failed: ${t.error}`;
     console.log(`  [${String(n).padStart(2)}/${p.cells.length}] ${t.id.padEnd(12)} ${what}`);
   },
