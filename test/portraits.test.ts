@@ -143,3 +143,12 @@ test("the review server stars, refuses other sites and stays inside the characte
     server.close();
   }
 });
+
+
+test("offline CLI labels the take as offline instead of a provider bill", { skip }, async () => {
+  const art = await portraitArt();
+  const cwd = await mkdtemp(join(tmpdir(), "portraits-cli-"));
+  const output = execFileSync(process.execPath, ["--import", import.meta.resolve("tsx"), new URL("../scripts/portraits.ts", import.meta.url).pathname, art, "--offline", "--moods", "calm", "--takes", "1"], { cwd, encoding: "utf8", timeout: 30_000 });
+  assert.match(output, /calm-1\s+offline,/);
+  assert.doesNotMatch(output, /calm-1\s+\$/);
+});

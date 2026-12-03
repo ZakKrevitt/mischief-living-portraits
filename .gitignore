@@ -8,3 +8,4 @@ media/probe/
 media/runs/
 # Raw clips, loops and exports stay local; publish what you want by copying it into media/.
 media/portraits/
+/node_modules
