@@ -116,7 +116,6 @@ src/app/server.ts      the review page's API; src/app/public/ is the page
 scripts/               portraits, export, still and sample commands
 prompts/               the prompt for the sample character
 AGENTS.md              for coding agents: API facts, states, rules, how to extend
-DESIGN.md              the review page's design brief
 ```
 
 ## Keys
